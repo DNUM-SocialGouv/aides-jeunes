@@ -512,8 +512,6 @@ export const useStore = defineStore("store", {
       this.calculs.updating = false
       this.calculs.error = true
       this.calculs.exception = (error.response && error.response.data) || error
-      // Erreur réseau (statut 0) : aucune réponse reçue du serveur, rien
-      // d'exploitable, surtout des coupures iOS au rechargement d'onglet.
       if (error?.code !== "ERR_NETWORK") Sentry.captureException(error)
     },
     computeResults() {
