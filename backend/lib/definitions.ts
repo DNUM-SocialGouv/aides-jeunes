@@ -81,7 +81,6 @@ export const ANSWER_FIELD_NAMES = [
   ...parents,
   ...ressources.ressourceCategories.map((category) => category.id),
   "ressources",
-  "ressources",
   ...LEGACY_FIELD_NAMES,
   "pivot-data",
 ]
