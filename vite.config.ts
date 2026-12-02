@@ -141,6 +141,12 @@ export default defineConfig(async ({ mode }) => {
         "@": path.resolve(__dirname, "src"),
         "@lib": path.resolve(__dirname, "lib"),
         "@data": path.resolve(__dirname, "data"),
+        // Sources ESM de vue-matomo : son build CommonJS est mal importé par Vite 8
+        // https://vite.dev/guide/migration#consistent-commonjs-interop
+        "vue-matomo": path.resolve(
+          __dirname,
+          "node_modules/vue-matomo/src/index.js",
+        ),
       },
     },
     define: {

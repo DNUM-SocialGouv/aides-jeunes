@@ -10,7 +10,7 @@ import StateService from "./plugins/state-service.js"
 import ThemeService from "./plugins/theme-service.js"
 
 import * as Sentry from "@sentry/vue"
-import VueMatomoModule from "vue-matomo"
+import VueMatomo from "vue-matomo"
 import VueCookies from "vue-cookies"
 
 import "@/styles/aides-jeunes.css"
@@ -58,11 +58,6 @@ app.use(Resizer)
 app.use(StateService)
 app.use(ThemeService)
 app.use(VueCookies)
-
-// vue-matomo est un module CommonJS marqué `__esModule` : depuis Vite 8 (Rolldown),
-// l'import par défaut renvoie tout le `module.exports` et non plus son `default`.
-// Sans ce repli, `app.use` reçoit un objet sans `install` et Matomo ne se charge pas.
-const VueMatomo = (VueMatomoModule as any).default ?? VueMatomoModule
 
 if (navigator.cookieEnabled && process.env?.VITE_MATOMO_URL) {
   app.use(VueMatomo, {
