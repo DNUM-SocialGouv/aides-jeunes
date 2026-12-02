@@ -73,7 +73,6 @@ const LEGACY_FIELD_NAMES = [
   "duree_possession_titre_sejour",
 ]
 
-
 export const ANSWER_FIELD_NAMES = [
   "age", // For anonymized answers
   ...famille,
@@ -82,9 +81,8 @@ export const ANSWER_FIELD_NAMES = [
   ...parents,
   ...ressources.ressourceCategories.map((category) => category.id),
   "ressources",
-  ...FRANCE_CONNECT_FIELD_NAMES,
-"ressources",
-...LEGACY_FIELD_NAMES,
+  "ressources",
+  ...LEGACY_FIELD_NAMES,
   "pivot-data",
 ]
 
