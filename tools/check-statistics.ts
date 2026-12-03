@@ -19,7 +19,6 @@ const RECORDER_MAX_HOURS_SINCE_LAST_RECORD = 6
 const MAX_DROP_RATIO = 0.5 // Drop compared to the same day last week
 
 const HOUR = 60 * 60 * 1000
-const NO_CACHE = { "Cache-Control": "no-cache" }
 
 // Fail before the job timeout so the alert is still sent
 axios.defaults.timeout = 60 * 1000
@@ -33,13 +32,11 @@ function daysAgo(days: number): Date {
 }
 
 function sumEvents(categories: { nb_events?: number | string }[]): number {
-  if (!Array.isArray(categories)) {
-    return 0
+  let total = 0
+  for (const category of categories || []) {
+    total += Number(category.nb_events || 0)
   }
-  return categories.reduce(
-    (total, category) => total + Number(category.nb_events || 0),
-    0,
-  )
+  return total
 }
 
 function checkVolume(
@@ -48,15 +45,15 @@ function checkVolume(
   minimum: number,
   previousWeekValue: number,
 ): string[] {
-  const alerts: string[] = []
   if (value < minimum) {
-    alerts.push(`${label} : ${value} hier (minimum attendu : ${minimum})`)
-  } else if (value < previousWeekValue * MAX_DROP_RATIO) {
-    alerts.push(
-      `${label} : ${value} hier contre ${previousWeekValue} le même jour la semaine dernière`,
-    )
+    return [`${label} : ${value} hier (minimum attendu : ${minimum})`]
   }
-  return alerts
+  if (value < previousWeekValue * MAX_DROP_RATIO) {
+    return [
+      `${label} : ${value} hier contre ${previousWeekValue} le même jour la semaine dernière`,
+    ]
+  }
+  return []
 }
 
 // Matomo reports API errors with HTTP 200
@@ -100,9 +97,7 @@ async function checkMatomo(): Promise<string[]> {
 }
 
 async function checkStatsRecorderHealth(): Promise<string[]> {
-  const { data: health } = await axios.get(`${STATS_RECORDER_URL}/health`, {
-    headers: NO_CACHE,
-  })
+  const { data: health } = await axios.get(`${STATS_RECORDER_URL}/health`)
   const hoursSinceLastRecord = health.last_record_at
     ? (Date.now() - new Date(health.last_record_at).getTime()) / HOUR
     : Infinity
@@ -116,14 +111,15 @@ async function checkStatsRecorderHealth(): Promise<string[]> {
 
 async function checkStatsRecorderVolume(): Promise<string[]> {
   const { data: benefits } = await axios.get(`${STATS_RECORDER_URL}/benefits`, {
-    headers: NO_CACHE,
+    headers: { "Cache-Control": "no-cache" },
     params: { start_at: daysAgo(1).toISOString() },
   })
-  const recordCount = benefits.reduce(
-    (total, benefit) =>
-      total + Object.values<number>(benefit.events).reduce((a, b) => a + b, 0),
-    0,
-  )
+  let recordCount = 0
+  for (const benefit of benefits) {
+    for (const count of Object.values<number>(benefit.events)) {
+      recordCount += count
+    }
+  }
   console.log(
     `Stats-recorder : ${recordCount} enregistrements sur les dernières 24 h`,
   )
@@ -135,10 +131,7 @@ async function checkStatsRecorderVolume(): Promise<string[]> {
   return []
 }
 
-async function runCheck(
-  name: string,
-  check: () => Promise<string[]>,
-): Promise<string[]> {
+async function runCheck(name: string, check: () => Promise<string[]>) {
   try {
     return await check()
   } catch (error) {
@@ -158,15 +151,14 @@ async function main() {
     return
   }
 
-  const text = [
+  const lines = [
     ":icon-warning: [équipe-tech] Les statistiques de production semblent ne plus être collectées",
     ...alerts.map((alert) => `- ${alert}`),
-    process.env.GITHUB_RUN_URL
-      ? `([détail](${process.env.GITHUB_RUN_URL}))`
-      : "",
   ]
-    .filter(Boolean)
-    .join("\n")
+  if (process.env.GITHUB_RUN_URL) {
+    lines.push(`([détail](${process.env.GITHUB_RUN_URL}))`)
+  }
+  const text = lines.join("\n")
   console.error(text)
 
   const webhookUrl = process.env.MATTERMOST_ALERTING_URL
