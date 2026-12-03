@@ -1,4 +1,5 @@
 import ABTestingService from "@/plugins/ab-testing-service.js"
+import * as Sentry from "@sentry/vue"
 const isProduction = process.env.VITE_CONTEXT === "production"
 
 declare global {
@@ -54,6 +55,12 @@ waitForPaq()
   .catch((error) => {
     if (!isProduction) {
       console.error("Error: loading Matomo", error)
+      return
+    }
+    // vue-matomo creates `_paq` before loading its script, so ad blockers
+    // don't trigger this: only a broken plugin install does
+    if (navigator.cookieEnabled && process.env.VITE_MATOMO_URL) {
+      Sentry.captureMessage(`Matomo non initialisé : ${error}`, "error")
     }
   })
 

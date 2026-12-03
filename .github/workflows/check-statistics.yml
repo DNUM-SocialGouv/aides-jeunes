@@ -1,0 +1,20 @@
+name: Check statistics collection
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * *" # https://crontab.guru/#0_8_*_*_*
+jobs:
+  run:
+    if: github.repository == 'DNUM-SocialGouv/aides-jeunes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run tools:check-statistics
+        env:
+          MATTERMOST_ALERTING_URL: ${{ secrets.MATTERMOST_ALERTING_URL }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

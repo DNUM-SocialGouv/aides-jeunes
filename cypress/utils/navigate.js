@@ -1,3 +1,5 @@
+import statistics from "./statistics.js"
+
 const init = () => {
   cy.intercept("GET", "/api/simulation/*/results").as("results")
   cy.intercept("GET", "/api/outils/communes/*").as("communes")
@@ -59,6 +61,7 @@ const init = () => {
     req.continue()
   }).as("lieux-geo")
   cy.intercept("GET", "**/api/lieux/**").as("lieux")
+  statistics.stub()
   cy.visit("http://localhost:8080/init-ci")
 }
 

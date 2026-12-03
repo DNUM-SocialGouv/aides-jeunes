@@ -5,6 +5,7 @@ import logement from "../utils/logement.js"
 import revenu from "../utils/revenu.js"
 import projet from "../utils/projet.js"
 import results from "../utils/results.js"
+import statistics from "../utils/statistics.js"
 import foyer from "../utils/foyer.js"
 import "cypress-axe"
 
@@ -55,6 +56,7 @@ context("Full simulation", () => {
     projet.fill__dureeMoisEtudesEtranger(2)
 
     results.wait()
+    statistics.checkCollected()
     results.hasBafaGroupPreviewBenefit(false)
     results.hasBafaBenefit()
 
