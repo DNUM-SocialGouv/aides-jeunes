@@ -6,7 +6,7 @@
       class="fr-fieldset"
     >
       <legend class="fr-fieldset__legend fr-px-0">
-        <h2 class="fr-text--lead">
+        <h2 class="fr-text--lead" data-step-question>
           Indiquez toutes les ressources <strong>nettes versées</strong> perçues
           <span v-if="individu._role !== 'demandeur'"
             ><strong>par {{ individu.label }}</strong></span

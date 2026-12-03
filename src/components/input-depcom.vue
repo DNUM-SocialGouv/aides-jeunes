@@ -2,7 +2,9 @@
   <div>
     <div>
       <label class="fr-px-0" for="cp">
-        <span class="fr-text--lead fr-text--bold">{{ codePostalLabel }}</span>
+        <span class="fr-text--lead fr-text--bold" data-step-question>{{
+          codePostalLabel
+        }}</span>
         <EnSavoirPlus />
         <span class="fr-hint-text fr-mt-1w"
           >À la saisie d'un code postal valide, la liste des communes associées
