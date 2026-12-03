@@ -1,6 +1,6 @@
 <template>
   <form>
-    <p>
+    <p data-step-question>
       Sélectionnez les types de ressources perçues
       <strong>
         <span v-if="individu._role === 'demandeur'">par vous uniquement</span>

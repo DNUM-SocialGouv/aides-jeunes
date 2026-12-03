@@ -1,8 +1,8 @@
 <template>
   <div>
-    <WarningMessage v-if="error" class="fr-mb-4w" role="alert">{{
-      error
-    }}</WarningMessage>
+    <div role="alert">
+      <WarningMessage v-if="error" class="fr-mb-4w">{{ error }}</WarningMessage>
+    </div>
     <div class="aj-action-buttons fr-mt-2w">
       <ul
         class="fr-btns-group fr-btns-group--inline fr-btns-group--inline-reverse fr-btns-group--right"
@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 import BackButton from "@/components/buttons/back-button.vue"
-import { computed, onMounted, onUnmounted } from "vue"
+import { computed, nextTick, onMounted, onUnmounted } from "vue"
 import { useStore } from "@/stores/index.js"
 import WarningMessage from "@/components/warning-message.vue"
 
@@ -52,8 +52,15 @@ const error = computed(() => {
   return store.error
 })
 
-const localOnSubmit = (event) => {
+// The alert container stays in the DOM so screen readers listen to it before
+// the message appears. A message already shown is removed before the new
+// submit, so the same error is inserted again and announced again.
+const localOnSubmit = async (event) => {
   event.preventDefault()
+  if (store.error) {
+    store.updateError()
+    await nextTick()
+  }
   props.onSubmit()
 }
 </script>

@@ -524,16 +524,37 @@ router.afterEach((to, from) => {
       })
     }
 
-    const title = getTitleFromRoute(to)
-    const path = to.path.replace(/\/en_savoir_plus$/, "")
-    const step = path.startsWith("/simulation/")
-      ? useStore().getAllSteps.find((step) => step.path === path)
-      : undefined
-    document.title =
-      step?.chapter && step.chapter !== ChapterName.Resultats
-        ? `${Chapters.getLabel(step.chapter)} – ${title}`
-        : title
+    document.title = getDocumentTitle(to)
   })
 })
+
+// RGAA 8.6: on a simulation step, the tab title gives the question and its chapter
+function getDocumentTitle(to) {
+  const title = getTitleFromRoute(to)
+  const path = to.path.replace(/\/en_savoir_plus$/, "")
+  if (!path.startsWith("/simulation/")) {
+    return title
+  }
+
+  const step = useStore().getAllSteps.find((step) => step.path === path)
+  if (!step?.chapter || step.chapter === ChapterName.Resultats) {
+    return title
+  }
+
+  const chapterTitle = `${Chapters.getLabel(step.chapter)} - ${title}`
+  const question = getStepQuestion()
+  if (!question) {
+    return chapterTitle
+  }
+  return `${question} - ${chapterTitle}`
+}
+
+function getStepQuestion() {
+  const questionElement = document.querySelector("[data-step-question]")
+  if (!questionElement?.textContent) {
+    return undefined
+  }
+  return questionElement.textContent.replace(/\s+/g, " ").trim()
+}
 
 export default router

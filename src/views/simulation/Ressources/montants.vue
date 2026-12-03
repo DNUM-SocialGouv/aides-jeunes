@@ -1,6 +1,6 @@
 <template>
   <form class="fr-form-group">
-    <p>
+    <p data-step-question>
       Indiquez toutes les ressources <strong>nettes</strong> perçues
       <span v-if="individu._role !== 'demandeur'"
         ><strong>par {{ getIndividuNom() }}</strong></span

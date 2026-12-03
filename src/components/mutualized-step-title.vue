@@ -1,6 +1,7 @@
 <template>
   <span
     id="step-question"
+    data-step-question
     data-testid="question"
     class="fr-text--lead"
     v-html="props.question"

@@ -2,7 +2,7 @@
   <form @submit.prevent="onSubmit">
     <div>
       <label for="loyer" class="fr-px-2v"
-        ><span class="fr-text--lead fr-text--bold">{{
+        ><span class="fr-text--lead fr-text--bold" data-step-question>{{
           loyerQuestion.label
         }}</span>
         <span class="fr-hint-text fr-px-2v fr-mt-2v">{{

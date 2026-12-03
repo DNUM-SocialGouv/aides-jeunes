@@ -2,7 +2,9 @@
   <form @submit.prevent="next">
     <fieldset class="fr-fieldset">
       <legend class="fr-fieldset__legend fr-px-0">
-        <span class="fr-text--lead">Mes enfants à charge</span>
+        <span class="fr-text--lead" data-step-question
+          >Mes enfants à charge</span
+        >
         <EnSavoirPlus />
         <span class="fr-hint-text"
           >Si vous n'avez pas d'enfant à charge, cliquez sur le bouton
