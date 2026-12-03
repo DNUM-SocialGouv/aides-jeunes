@@ -1,0 +1,24 @@
+name: Auto assign
+
+# Remplace l'app GitHub hébergée « Auto Assign » (kentaro-m), qui n'est plus
+# proposée à l'installation sur l'organisation DNUM. 
+# La configuration reste dans .github/auto_assign.yml.
+#
+# pull_request_target : le jeton a les droits d'écriture même pour les PR
+# Dependabot ou issues de forks. Aucun code de la PR n'est récupéré ni exécuté.
+on:
+  pull_request_target:
+    types: [opened, ready_for_review]
+
+permissions:
+  contents: read # lecture de .github/auto_assign.yml via l'API
+  pull-requests: write
+
+jobs:
+  auto-assign:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: kentaro-m/auto-assign-action@v2.0.2
+        with:
+          configuration-path: .github/auto_assign.yml
