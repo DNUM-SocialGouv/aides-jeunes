@@ -337,8 +337,7 @@ const checkOpenFiscaAxe = () => {
     })
 }
 
-// Garde-fou : la montée vers Vite 8 avait empêché le chargement de Matomo
-// pendant un mois sans qu'aucun test ne le détecte
+// Matomo silently stopped loading for a month after the Vite 8 upgrade
 const checkStatisticsCollected = () => {
   cy.wait("@matomo-script")
   cy.window()

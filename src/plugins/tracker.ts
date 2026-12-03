@@ -57,9 +57,8 @@ waitForPaq()
       console.error("Error: loading Matomo", error)
       return
     }
-    // vue-matomo crée `_paq` avant de charger son script : un bloqueur de pub
-    // ne déclenche donc pas ce signal, seule une installation ratée du plugin
-    // (comme lors de la montée vers Vite 8) le fait.
+    // vue-matomo creates `_paq` before loading its script, so ad blockers
+    // don't trigger this: only a broken plugin install does
     if (navigator.cookieEnabled && process.env.VITE_MATOMO_URL) {
       Sentry.captureMessage(`Matomo non initialisé : ${error}`, "error")
     }

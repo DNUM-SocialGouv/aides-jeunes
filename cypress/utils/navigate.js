@@ -59,10 +59,8 @@ const init = () => {
     req.continue()
   }).as("lieux-geo")
   cy.intercept("GET", "**/api/lieux/**").as("lieux")
-  // Statistiques : bouchonnées pour ne pas polluer Matomo et le stats-recorder
-  // de production, et vérifiées par results.checkStatisticsCollected()
-  // vue-matomo attend `window.Piwik` après le chargement du script, sinon il
-  // lève une exception non rattrapée
+  // Stub statistics so CI doesn't hit production, see checkStatisticsCollected()
+  // vue-matomo throws if `window.Piwik` is missing once the script is loaded
   cy.intercept("GET", "**/piwik.js", {
     headers: { "content-type": "application/javascript" },
     body: `window.Piwik = {
