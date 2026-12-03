@@ -19,6 +19,7 @@ const RECORDER_MAX_HOURS_SINCE_LAST_RECORD = 6
 const MAX_DROP_RATIO = 0.5 // Drop compared to the same day last week
 
 const HOUR = 60 * 60 * 1000
+const NO_CACHE = { "Cache-Control": "no-cache" }
 
 function formatDate(date: Date): string {
   return date.toISOString().slice(0, 10)
@@ -55,13 +56,22 @@ function checkVolume(
   return alerts
 }
 
+// Matomo reports API errors with HTTP 200
+async function getMatomoReport(method: string, params: Record<string, string>) {
+  const data = await callMatomo({ ...params, method })
+  if (data?.result === "error") {
+    throw new Error(data.message)
+  }
+  return data
+}
+
 async function checkMatomo(): Promise<string[]> {
   const yesterday = formatDate(daysAgo(1))
   const previousWeek = formatDate(daysAgo(8))
   const params = { period: "day", date: `${previousWeek},${yesterday}` }
 
-  const visits = await callMatomo({ ...params, method: "VisitsSummary.get" })
-  const events = await callMatomo({ ...params, method: "Events.getCategory" })
+  const visits = await getMatomoReport("VisitsSummary.get", params)
+  const events = await getMatomoReport("Events.getCategory", params)
 
   const visitsOf = (date: string) => Number(visits[date]?.nb_visits || 0)
   const eventsOf = (date: string) => sumEvents(events[date])
@@ -86,24 +96,24 @@ async function checkMatomo(): Promise<string[]> {
   ]
 }
 
-async function checkStatsRecorder(): Promise<string[]> {
-  const alerts: string[] = []
-  const headers = { "Cache-Control": "no-cache" }
-
+async function checkStatsRecorderHealth(): Promise<string[]> {
   const { data: health } = await axios.get(`${STATS_RECORDER_URL}/health`, {
-    headers,
+    headers: NO_CACHE,
   })
   const hoursSinceLastRecord = health.last_record_at
     ? (Date.now() - new Date(health.last_record_at).getTime()) / HOUR
     : Infinity
   if (hoursSinceLastRecord > RECORDER_MAX_HOURS_SINCE_LAST_RECORD) {
-    alerts.push(
+    return [
       `Stats-recorder : dernier enregistrement reçu le ${health.last_record_at || "jamais"}`,
-    )
+    ]
   }
+  return []
+}
 
+async function checkStatsRecorderVolume(): Promise<string[]> {
   const { data: benefits } = await axios.get(`${STATS_RECORDER_URL}/benefits`, {
-    headers,
+    headers: NO_CACHE,
     params: { start_at: daysAgo(1).toISOString() },
   })
   const recordCount = benefits.reduce(
@@ -115,12 +125,11 @@ async function checkStatsRecorder(): Promise<string[]> {
     `Stats-recorder : ${recordCount} enregistrements sur les dernières 24 h`,
   )
   if (recordCount < RECORDER_MIN_RECORDS_LAST_24H) {
-    alerts.push(
+    return [
       `Stats-recorder : ${recordCount} enregistrements sur les dernières 24 h (minimum attendu : ${RECORDER_MIN_RECORDS_LAST_24H})`,
-    )
+    ]
   }
-
-  return alerts
+  return []
 }
 
 async function runCheck(
@@ -137,7 +146,8 @@ async function runCheck(
 async function main() {
   const alerts = [
     ...(await runCheck("Matomo", checkMatomo)),
-    ...(await runCheck("Stats-recorder", checkStatsRecorder)),
+    ...(await runCheck("Stats-recorder /health", checkStatsRecorderHealth)),
+    ...(await runCheck("Stats-recorder /benefits", checkStatsRecorderVolume)),
   ]
 
   if (alerts.length === 0) {
