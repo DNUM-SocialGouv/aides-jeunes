@@ -1,8 +1,7 @@
 // Daily check that production statistics still reach Matomo and the
 // stats-recorder, with a Mattermost alert otherwise.
-// Without MATTERMOST_ALERTING_URL, alerts are only logged.
-import axios from "axios"
 
+import axios from "axios"
 import { callMatomo } from "./custom-stats/matomo.js"
 import Mattermost from "../backend/lib/mattermost-bot/mattermost.js"
 
@@ -16,8 +15,8 @@ const MATOMO_MIN_VISITS = 1500
 const MATOMO_MIN_EVENTS = 10000
 const RECORDER_MIN_RECORDS_LAST_24H = 5000
 const RECORDER_MAX_HOURS_SINCE_LAST_RECORD = 6
-// Drop compared to the same day last week
-const MAX_DROP_RATIO = 0.5
+
+const MAX_DROP_RATIO = 0.5 // Drop compared to the same day last week
 
 const HOUR = 60 * 60 * 1000
 
@@ -99,7 +98,7 @@ async function checkStatsRecorder(): Promise<string[]> {
     : Infinity
   if (hoursSinceLastRecord > RECORDER_MAX_HOURS_SINCE_LAST_RECORD) {
     alerts.push(
-      `Stats-recorder : dernier record reçu le ${health.last_record_at || "jamais"}`,
+      `Stats-recorder : dernier enregistrement reçu le ${health.last_record_at || "jamais"}`,
     )
   }
 
@@ -112,10 +111,12 @@ async function checkStatsRecorder(): Promise<string[]> {
       total + Object.values<number>(benefit.events).reduce((a, b) => a + b, 0),
     0,
   )
-  console.log(`Stats-recorder : ${recordCount} records sur les dernières 24 h`)
+  console.log(
+    `Stats-recorder : ${recordCount} enregistrements sur les dernières 24 h`,
+  )
   if (recordCount < RECORDER_MIN_RECORDS_LAST_24H) {
     alerts.push(
-      `Stats-recorder : ${recordCount} records sur les dernières 24 h (minimum attendu : ${RECORDER_MIN_RECORDS_LAST_24H})`,
+      `Stats-recorder : ${recordCount} enregistrements sur les dernières 24 h (minimum attendu : ${RECORDER_MIN_RECORDS_LAST_24H})`,
     )
   }
 

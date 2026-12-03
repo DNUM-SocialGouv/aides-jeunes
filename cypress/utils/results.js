@@ -337,7 +337,6 @@ const checkOpenFiscaAxe = () => {
     })
 }
 
-// Matomo silently stopped loading for a month after the Vite 8 upgrade
 const checkStatisticsCollected = () => {
   cy.wait("@matomo-script")
   cy.window()
@@ -351,7 +350,9 @@ const checkStatisticsCollected = () => {
   cy.wait("@stats-recorder")
     .its("request.body")
     .should((records) => {
-      expect(records, "records du stats-recorder").to.have.length.above(0)
+      expect(records, "enregistrements du stats-recorder").to.have.length.above(
+        0,
+      )
       expect(records[0]).to.include({ event_type: "show" })
       expect(records[0].benefit_id).to.be.a("string")
     })
