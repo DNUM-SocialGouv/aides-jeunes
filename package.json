@@ -32,6 +32,7 @@
     "stats": "node --loader ts-node/esm ./backend/lib/stats/index.ts",
     "test": "NODE_OPTIONS='--max-old-space-size=4096' vitest run",
     "test:coverage": "NODE_OPTIONS='--max-old-space-size=4096' vitest run --coverage",
+    "tools:check-statistics": "node --loader ts-node/esm ./tools/check-statistics.ts",
     "tools:check-links-validity": "node --loader ts-node/esm ./tools/check-links-validity.ts",
     "tools:cleaner": "node --loader ts-node/esm ./tools/cleaner.ts",
     "tools:custom-stats": "node --loader ts-node/esm ./tools/custom-stats/index.ts",

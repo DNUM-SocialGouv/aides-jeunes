@@ -55,6 +55,7 @@ context("Full simulation", () => {
     projet.fill__dureeMoisEtudesEtranger(2)
 
     results.wait()
+    results.checkStatisticsCollected()
     results.hasBafaGroupPreviewBenefit(false)
     results.hasBafaBenefit()
 

@@ -59,6 +59,13 @@ const init = () => {
     req.continue()
   }).as("lieux-geo")
   cy.intercept("GET", "**/api/lieux/**").as("lieux")
+  // Statistiques : bouchonnées pour ne pas polluer Matomo et le stats-recorder
+  // de production, et vérifiées par results.checkStatisticsCollected()
+  cy.intercept("GET", "**/piwik.js", { body: "" }).as("matomo-script")
+  cy.intercept("POST", "**/piwik.php*", { statusCode: 204 })
+  cy.intercept("POST", "**/benefits", { statusCode: 200, body: {} }).as(
+    "stats-recorder",
+  )
   cy.visit("http://localhost:8080/init-ci")
 }
 

@@ -1,4 +1,5 @@
 import ABTestingService from "@/plugins/ab-testing-service.js"
+import * as Sentry from "@sentry/vue"
 const isProduction = process.env.VITE_CONTEXT === "production"
 
 declare global {
@@ -54,6 +55,13 @@ waitForPaq()
   .catch((error) => {
     if (!isProduction) {
       console.error("Error: loading Matomo", error)
+      return
+    }
+    // vue-matomo crée `_paq` avant de charger son script : un bloqueur de pub
+    // ne déclenche donc pas ce signal, seule une installation ratée du plugin
+    // (comme lors de la montée vers Vite 8) le fait.
+    if (navigator.cookieEnabled && process.env.VITE_MATOMO_URL) {
+      Sentry.captureMessage(`Matomo non initialisé : ${error}`, "error")
     }
   })
 
