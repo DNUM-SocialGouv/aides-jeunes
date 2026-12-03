@@ -2,7 +2,7 @@
 // dans Matomo et dans le stats-recorder, et alerte sur Mattermost sinon.
 //
 // Usage : npm run tools:check-statistics
-// Sans MATTERMOST_STATS_ALERTING_URL, les alertes sont seulement affichées.
+// Sans MATTERMOST_ALERTING_URL, les alertes sont seulement affichées.
 //
 // Contexte : du 29/10 au 02/12/2026, la montée vers Vite 8 a empêché le
 // chargement de Matomo sans aucune erreur visible.
@@ -161,7 +161,7 @@ async function main() {
     .join("\n")
   console.error(text)
 
-  const webhookUrl = process.env.MATTERMOST_STATS_ALERTING_URL
+  const webhookUrl = process.env.MATTERMOST_ALERTING_URL
   if (webhookUrl) {
     await Mattermost.post(text, webhookUrl)
   }

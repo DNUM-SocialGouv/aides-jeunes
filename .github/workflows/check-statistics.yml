@@ -2,8 +2,7 @@ name: Check statistics collection
 on:
   workflow_dispatch:
   schedule:
-    # Tous les jours à 9h (heure de Paris en hiver) : https://crontab.guru/#0_8_*_*_*
-    - cron: "0 8 * * *"
+    - cron: "0 8 * * *" # https://crontab.guru/#0_8_*_*_*
 jobs:
   run:
     if: github.repository == 'DNUM-SocialGouv/aides-jeunes'
@@ -17,5 +16,5 @@ jobs:
       - run: npm ci
       - run: npm run tools:check-statistics
         env:
-          MATTERMOST_STATS_ALERTING_URL: ${{ secrets.MATTERMOST_STATS_ALERTING_URL }}
+          MATTERMOST_ALERTING_URL: ${{ secrets.MATTERMOST_ALERTING_URL }}
           GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
