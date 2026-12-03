@@ -21,6 +21,9 @@ const MAX_DROP_RATIO = 0.5 // Drop compared to the same day last week
 const HOUR = 60 * 60 * 1000
 const NO_CACHE = { "Cache-Control": "no-cache" }
 
+// Fail before the job timeout so the alert is still sent
+axios.defaults.timeout = 60 * 1000
+
 function formatDate(date: Date): string {
   return date.toISOString().slice(0, 10)
 }
