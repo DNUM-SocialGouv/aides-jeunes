@@ -61,7 +61,23 @@ const init = () => {
   cy.intercept("GET", "**/api/lieux/**").as("lieux")
   // Statistiques : bouchonnées pour ne pas polluer Matomo et le stats-recorder
   // de production, et vérifiées par results.checkStatisticsCollected()
-  cy.intercept("GET", "**/piwik.js", { body: "" }).as("matomo-script")
+  // vue-matomo attend `window.Piwik` après le chargement du script, sinon il
+  // lève une exception non rattrapée
+  cy.intercept("GET", "**/piwik.js", {
+    headers: { "content-type": "application/javascript" },
+    body: `window.Piwik = {
+      getAsyncTracker: function () {
+        var noop = function () {}
+        return {
+          trackPageView: noop,
+          trackSiteSearch: noop,
+          setCustomUrl: noop,
+          setReferrerUrl: noop,
+          enableLinkTracking: noop,
+        }
+      },
+    }`,
+  }).as("matomo-script")
   cy.intercept("POST", "**/piwik.php*", { statusCode: 204 })
   cy.intercept("POST", "**/benefits", { statusCode: 200, body: {} }).as(
     "stats-recorder",
