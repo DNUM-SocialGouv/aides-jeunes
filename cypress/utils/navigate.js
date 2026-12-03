@@ -76,7 +76,6 @@ const init = () => {
       },
     }`,
   }).as("matomo-script")
-  cy.intercept("POST", "**/piwik.php*", { statusCode: 204 })
   cy.intercept("POST", "**/benefits", { statusCode: 200, body: {} }).as(
     "stats-recorder",
   )
