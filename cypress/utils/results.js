@@ -337,27 +337,6 @@ const checkOpenFiscaAxe = () => {
     })
 }
 
-const checkStatisticsCollected = () => {
-  cy.wait("@matomo-script")
-  cy.window()
-    .its("_paq")
-    .should((paq) => {
-      const showEvents = paq.filter(
-        ([command, , action]) => command === "trackEvent" && action === "show",
-      )
-      expect(showEvents, "évènements Matomo « show »").to.have.length.above(0)
-    })
-  cy.wait("@stats-recorder")
-    .its("request.body")
-    .should((records) => {
-      expect(records, "enregistrements du stats-recorder").to.have.length.above(
-        0,
-      )
-      expect(records[0]).to.include({ event_type: "show" })
-      expect(records[0].benefit_id).to.be.a("string")
-    })
-}
-
 export default {
   wait,
   back,
@@ -381,5 +360,4 @@ export default {
   receiveResultsSms,
   checkResultsRequests,
   checkOpenFiscaAxe,
-  checkStatisticsCollected,
 }

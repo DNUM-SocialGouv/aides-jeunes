@@ -1,3 +1,5 @@
+import statistics from "./statistics.js"
+
 const init = () => {
   cy.intercept("GET", "/api/simulation/*/results").as("results")
   cy.intercept("GET", "/api/outils/communes/*").as("communes")
@@ -59,26 +61,7 @@ const init = () => {
     req.continue()
   }).as("lieux-geo")
   cy.intercept("GET", "**/api/lieux/**").as("lieux")
-  // Stub statistics so CI doesn't hit production, see checkStatisticsCollected()
-  // vue-matomo throws if `window.Piwik` is missing once the script is loaded
-  cy.intercept("GET", "**/piwik.js", {
-    headers: { "content-type": "application/javascript" },
-    body: `window.Piwik = {
-      getAsyncTracker: function () {
-        var noop = function () {}
-        return {
-          trackPageView: noop,
-          trackSiteSearch: noop,
-          setCustomUrl: noop,
-          setReferrerUrl: noop,
-          enableLinkTracking: noop,
-        }
-      },
-    }`,
-  }).as("matomo-script")
-  cy.intercept("POST", "**/benefits", { statusCode: 200, body: {} }).as(
-    "stats-recorder",
-  )
+  statistics.stub()
   cy.visit("http://localhost:8080/init-ci")
 }
 
