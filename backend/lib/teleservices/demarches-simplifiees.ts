@@ -212,20 +212,6 @@ const mappings = {
     "champ_Q2hhbXAtMzAzNDUxNw==": sources.nb_enfants,
     "champ_Q2hhbXAtMzAzNDUxOA==": enfants_beaumount,
   },
-  "cd53-bafa": {
-    champ_Q2hhbXAtMzc2NDE0: sources.date_naissance,
-  },
-  cd53_dat_bafd: {
-    champ_Q2hhbXAtMzc2NDE0: sources.date_naissance,
-  },
-  cd53_sdem_vae: {
-    "champ_Q2hhbXAtMjMyMjc1NA==": sources.date_naissance,
-    "champ_Q2hhbXAtMjMyMjc2OQ==": sources.departement,
-  },
-  r28_dja: {
-    "champ_Q2hhbXAtMzE5MDUwOQ==": sources.date_naissance,
-    "champ_Q2hhbXAtMzE5MDU4Ng==": sources.commune,
-  },
   "abonnement-aeea-dgitm": {
     "champ_Q2hhbXAtMzM3MjU3MQ==": sources.date_naissance,
   },
